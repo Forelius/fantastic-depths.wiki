@@ -4,6 +4,7 @@ Welcome to the fantastic-depths wiki!
 Once you have both the fantastic-depths (FaDe) and fade-compendiums installed in foundry, create a new world for FaDe and login to your world as game master. 
 
 **Fantastic Depths requires that all four compendiums be imported and 'Keep Document IDs' be checked.**
+![image](https://github.com/user-attachments/assets/74d2d935-ea7e-45c8-a226-4079a1ca9210)
 
 Import fade-compendiums compendiums in the following order and wait for success notifications:
 1. Item Compendium
