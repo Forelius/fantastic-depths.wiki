@@ -8,9 +8,4 @@ When importing it is important to check 'Keep Document IDs.'
 
 ![image](https://github.com/user-attachments/assets/74d2d935-ea7e-45c8-a226-4079a1ca9210)
 
-## Import in the following order and **wait for success notifications**:
-1. Item Compendium
-2. Actor Compendium
-3. Roll Table Compendium
-4. Macro Compendium
-
+Items no longer are required to be imported for the system to work. If you wish to override fade-compendiums values or customize aspects of the system then you can do so by creating world items or putting your own customizations in the fade-compendiums.
