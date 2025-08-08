@@ -82,3 +82,9 @@ Magic damage: ```system.mod.combat.selfDmgMagic```
 Frost damage: ```system.mod.combat.selfDmgFrost```
 
 Fire damage: ```system.mod.combat.selfDmgFire```
+
+### Initiative
+`system.mod.initiative`
+
+### Wrestling
+`system.mod.wrestling`
