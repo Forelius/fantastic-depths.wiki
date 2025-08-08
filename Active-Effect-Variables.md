@@ -28,7 +28,8 @@ This is to add a modifier to the actor's armor class. It's important to understa
 
 `system.mod.ac`
 
-Ranged AC is cumulative with non-ranged AC. That means the bonus applied to AC also goes to ranged. * This was done to preserve backwards compatibility. *
+Ranged AC is cumulative with non-ranged AC. That means the bonus applied to AC also goes to ranged. _This was done to preserve backwards compatibility._
+
 `system.mod.rangedAc`
 
 ### Base AC
@@ -92,7 +93,9 @@ Frost damage: `system.mod.combat.selfDmgFrost`
 Fire damage: `system.mod.combat.selfDmgFire`
 
 ### Initiative
+
 `system.mod.initiative`
 
 ### Wrestling
+
 `system.mod.wrestling`
