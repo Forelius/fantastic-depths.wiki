@@ -67,7 +67,7 @@ XP is usually awarded through the GM's **Party Tracker** (see the [[GM Guide]]).
 - **Saving throws** — click the save's icon. The result card tells you whether you made it.
 - **Attacks** — click an equipped weapon (or drag one to your hotbar). The attack dialog lets you choose melee/missile, the range for missile fire (short/medium/long, with their modifiers), and whether to roll with advantage or disadvantage. The chat card shows the result against your target.
 - **Damage** — roll damage from the chat card or apply it to the target's token. Editing a token's HP bar with a negative delta asks what damage type it is; a positive delta heals. The chat card also offers **apply damage/heal** buttons so you don't have to touch the bar.
-- **Light** — light items can be lit and snuffed from their chat card, and they burn down as world time passes. See the [[Light & Vision]] guide.
+- **Light** — light items can be lit and snuffed from their chat card, and they burn down as world time passes. See the [[Light and Vision]] guide.
 - **Conditions** — applied from the chat prompt, with a matching button to remove them. Conditions carry their own active effects and can expire on their own.
 
 ## Tips

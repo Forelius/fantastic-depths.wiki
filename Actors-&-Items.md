@@ -108,4 +108,4 @@ Items are embedded documents on actors — `actor.items` and `item.actor` (or `i
 
 ## Extending actors and items
 
-Modules extend this two-layer system mostly through the data-model side — see [[Extending FaDe]]. The mechanism used by fade-white-box-fmag (`CONFIG.Actor.dataModels.character = MyCharacterDataModel`, subclassing `CharacterDataModel`) swaps the schema while keeping FaDe's document class and factory behavior intact.
+Modules extend this two-layer system mostly through the data-model side. The mechanism used by fade-white-box-fmag (`CONFIG.Actor.dataModels.character = MyCharacterDataModel`, subclassing `CharacterDataModel`) swaps the schema while keeping FaDe's document class and factory behavior intact.

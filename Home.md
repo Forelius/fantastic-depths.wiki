@@ -31,7 +31,7 @@ All game titles and trademarks mentioned here belong to their respective owners.
 - **[[GM Guide]]** — a user-facing tour of the rules systems, item types, and GM tools FaDe provides.
 - **[[Player Guide]]** — how to build a character and play the game.
 - **[[System Settings]]** — a complete reference to every FaDe setting.
-- **[[Light & Vision]]** — how light sources burn, fuel, and illuminate the scene.
+- **[[Light and Vision]]** — how light sources burn, fuel, and illuminate the scene.
 - **[[Active Effect Variables]]** — a reference of the system variables you can modify with active effects, for both actors and items.
 
 ## Developer Docs

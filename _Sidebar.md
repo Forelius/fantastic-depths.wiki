@@ -5,7 +5,7 @@
 - [[GM Guide]]
 - [[Player Guide]]
 - [[System Settings]]
-- [[Light & Vision]]
+- [[Light and Vision]]
 - [[Active Effect Variables]]
 
 ## Developer Docs
