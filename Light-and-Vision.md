@@ -10,7 +10,7 @@ Light items (torches, lanterns, candles, bullseyes, magic lights) are items with
 | **Duration** | How long the light burns, **in 10-minute turns**. Blank means *infinite* (typical for magic lights). |
 | **Radius** | Radius of the **dim** part of the light. |
 | **Bright** | Radius of the central **bright** part (auto-filled from the preset). |
-| **Fuel Type** | What the light consumes — see [Fuel](#user-content-fuel). |
+| **Fuel Type** | What the light consumes — see [Fuel](#Fuel). |
 | **Turns Left** | Read-only countdown, computed from the remaining seconds and the world's turn duration. |
 | **Color, Attenuation, Luminosity, Angle, Animation** | Visual tuning, editable on **custom** lights. |
 
