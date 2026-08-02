@@ -11,4 +11,4 @@
 ## Developer Docs
 - [[Developer Guide]]
 - [[Registry]]
-- [[Actors & Items]]
+- [[Actors and Items]]

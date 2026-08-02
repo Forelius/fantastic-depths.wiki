@@ -40,6 +40,6 @@ New to FaDe development? Start with the **[[Developer Guide]]** for an overview 
 
 - **[[Developer Guide]]** — the system's structure, conventions, and how the pieces fit together.
 - **[[Registry]]** — the pluggable rule systems that let modules swap in their own implementations.
-- **[[Actors & Items]]** — how actor and item documents are built, from data models up to the sheets.
+- **[[Actors and Items]]** — how actor and item documents are built, from data models up to the sheets.
 
 Happy adventuring!

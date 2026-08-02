@@ -1,4 +1,4 @@
-# Actors & Items
+# Actors and Items
 
 > **For developers.** This page documents FaDe's internals — it's aimed at module authors and contributors, not players or GMs.
 

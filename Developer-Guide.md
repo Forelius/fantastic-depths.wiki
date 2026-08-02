@@ -57,7 +57,7 @@ FaDe also exposes custom hooks so modules can run code around its own setup:
 
 See the dedicated [[Registry]] page for the full list of systems, how they depend on each other, and how to replace one.
 
-## Actors & Items
+## Actors and Items
 
 Actors and items are created through factories that dispatch by document type.
 
@@ -66,7 +66,7 @@ Actors and items are created through factories that dispatch by document type.
 
 The factories keep Foundry's document system decoupled from FaDe's class hierarchy: Foundry instantiates the factory, and the factory picks the right subclass.
 
-See the dedicated [[Actors & Items]] page for the class hierarchies, the data-model layer, and how the two layers divide responsibilities.
+See the dedicated [[Actors and Items]] page for the class hierarchies, the data-model layer, and how the two layers divide responsibilities.
 
 ## Sheets
 
