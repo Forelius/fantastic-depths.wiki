@@ -26,7 +26,7 @@ Three methods cover everything:
 
 Most systems are registered as **instances**: `new DamageSystem()`, `new IndivInit()`, and so on. Their collaborators and settings are captured on the instance when it is constructed.
 
-A few systems are registered as the **class itself**, with no instance: `wrestling`, `shove`, `actorMovement`, and `randomCharacter`. These carry no per-instance state and expose static methods, so callers use them directly — `game.fade.registry.getSystem("wrestling").calculateWrestlingRating(actor)` invokes a static method.
+A few systems are registered as the **class itself**, with no instance: `wrestling`, `shove`, and `randomCharacter`. These carry no per-instance state and expose static methods, so callers use them directly — `game.fade.registry.getSystem("wrestling").calculateWrestlingRating(actor)` invokes a static method.
 
 ## How the defaults are chosen
 
@@ -46,7 +46,8 @@ A few systems are registered as the **class itself**, with no instance: `wrestli
 | `initiativeSystem` | `IndivInit`, `GroupInit`, `AltGroupInit` | `initiativeMode` |
 | `wrestling` | `Wrestling` (static) | — |
 | `shove` | `Shove` (static) | — |
-| `actorMovement` | `ActorMovement` (static) | — |
+| `savingThrowSystem` | `SavingThrowSystem` | — |
+| `actorMovement` | `ActorMovement` | — |
 | `ancestrySystem` | `AncestrySystem` | — |
 | `classSystem` | `SingleClassSystem`, `MultiClassSystem` | `classSystem` |
 | `randomCharacter` | `RandomCharacter` (static) | — |
@@ -80,13 +81,31 @@ Systems are pulled out of the registry wherever their rules are needed, not cent
 - **Combat.** `fadeCombat` grabs `initiativeSystem` in its constructor and delegates initiative rolling and turn sorting to it.
 - **Attack pipeline.** `AttackDialog` pulls `weaponMastery` and `toHitSystem` to build the attack, `AttackRollChatBuilder` calls `toHitSystem.getToHitResults(...)`, and `DamageRollChatBuilder` uses `damageSystem`.
 - **Character rules.** `classSystem` is used by actors, sheets, item classes, and dialogs (leveling, XP, saves); `abilityScore`, `ancestrySystem`, and `abilityCheck` are pulled in by actors, fields, and data models as needed.
+- **Saving throws.** `FDActorSheetV2` pulls `savingThrowSystem` to roll a save clicked on the sheet, and `savingThrowSystem`'s own static handler rolls for controlled tokens from saving-throw buttons in chat. The save targets those rolls check are set up by `classSystem` (via `setupSavingThrows`) and `MonsterActor.#prepareSavingThrows`.
 - **Miscellany.** `fadeEffect` reads `userTables` for condition data; `FDActorSheetV2` uses `abilityCheck` and `moraleCheck`; `fadeHandlebars` uses `classSystem` in a helper.
 
 ### Systems depend on each other
 
-Systems themselves are consumers too. `userTables` is effectively a dependency of the whole registry: `abilityScore`, `toHitSystem`, and `abilityCheck` all read from it. `toHitSystem` uses `weaponMastery`, `abilityScore`, and `damageSystem`. `damageSystem` and `armorSystem` use `abilityScore`. `initiativeSystem` uses `abilityScore` for tie-breakers.
+Systems themselves are consumers too. `userTables` is effectively a dependency of the whole registry: `abilityScore`, `toHitSystem`, and `abilityCheck` all read from it. `toHitSystem` uses `weaponMastery`, `abilityScore`, and `damageSystem`. `damageSystem` and `armorSystem` use `abilityScore`. `initiativeSystem` uses `abilityScore` for tie-breakers. `savingThrowSystem` calls into `abilityScore` for the save's ability modifier.
 
 This is why the registry is populated during init rather than lazily: a system can fetch its collaborators by id at construction time because all defaults are already registered.
+
+## The saving throw system
+
+`SavingThrowSystem` (`src/sys/registry/SavingThrowSystem.ts`) is registered as `savingThrowSystem`. It is a single concrete class with no variants and no interface or abstract base — it is registered unconditionally as `new SavingThrowSystem()`.
+
+`execute({ actor, type, event })` is the entry point for rolling one of an actor's saves. It:
+
+- Looks up the actor's saving throw item — a `specialAbility` item with category `save` whose `customSaveCode` matches `type` — and bails out if the caller lacks `OWNER` permission or no such item exists. The items themselves are created on the actor by `classSystem.setupSavingThrows()` (characters) or `MonsterActor.#prepareSavingThrows()` (monsters), which copy them from the compendium and fill in their `target` from the class's save table.
+- Opens the save dialog (or skips it when the modifier key is held) and assembles the roll modifier from three sources:
+  - the manual modifier entered in the dialog,
+  - the ability-score modifier from `abilityScore.getSavingThrowMod(...)` — wisdom for magical effects, or the save item's configured `abilityMod`, flipped in sign when the save is a roll-under,
+  - active-effect modifiers summed from `actor.system.mod.save[type]` and `actor.system.mod.save.all` — see the [[Active Effect Variables]] page.
+- Rolls `saveItem.system.rollFormula` plus `@mod` and posts the result as a chat message through `ChatFactory`, using the save item's `target`, `operator`, and `rollMode`.
+
+The static `handleSavingThrowRequest(event)` is the click handler bound to saving-throw buttons in chat (`.saving-roll`); it rolls for every controlled token. Sheet clicks route through `FDActorSheetV2`'s save handler, which calls `execute()` with the clicked save's `customSaveCode`.
+
+Because the target, operator, and formula live on the actor's item rather than in the system, the class stays small — `classSystem` owns the save *data*, `savingThrowSystem` only rolls it.
 
 ## Replacing a system
 
