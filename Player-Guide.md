@@ -9,7 +9,7 @@ This page is for players: how to make a character, read the character sheet, and
    - **Minimum** — a floor for the score, usually set from your class's requirements.
    The big number shown is the **total** (base + temp), and if the world uses a modifier table, the **modifier** appears beside it. Click the score's name to roll an ability check against it.
 3. **Add a class.** Drag a **Character Class** item onto the sheet. FaDe fills in your class name, level, hit dice, THAC0/attack values, saving throws, next-level XP, and your **XP bonus** from prime requisites. (With the Advanced class system, dragging a class instead adds it as an actor class item, and you can add several for multi-classing.)
-4. **Add an ancestry.** Drag an **Ancestry** (species) item onto the sheet, or type the name in the header. Click the **Ancestry** label to open the ancestry definition (height/weight rolls, allowed classes, requirements). You can use the ancestry's height and weight formulas to roll starting size.
+4. **Add an ancestry.** Drag an **Ancestry** (species) item onto the sheet, or type the name in the header. Click the **Ancestry** label to open the ancestry definition (height/weight rolls, allowed classes, requirements). You can use the ancestry's height and weight formulas to roll starting size. Setting the species also applies ancestry languages, base movement, ability-score mins (merged with your class), and may prompt to grant ancestry special abilities and gear. Race-as-class characters often get their species from the class; ancestry combat bonuses usually come from transferring **effects** on special abilities (or on the ancestry itself).
 5. **Pick up gear.** Drag weapons, armor, ammunition, light, and other gear onto the sheet from compendiums or the GM's world items. Your world's encumbrance system totals everything up and shows the result at the bottom of the Items tab.
 
 ## The Character Sheet
@@ -28,9 +28,9 @@ This page is for players: how to make a character, read the character sheet, and
 
 - **Ability scores** — see above; click a score to make an ability check.
 - **Saving throws** — one per save; click the icon to roll, or edit the target number. When the class system updates you, these are created automatically from your class's save table.
-- **Hit Points & Armor Class** — current/max HP, total AC, naked AC, shield bonus, and ranged AC where it differs. With Armor Value enabled, the AC block also shows your AV.
-- **Movement** — per-turn, per-round, per-day, and run rates, derived from your load.
-- **Exploration** — exploration abilities from your class, ready to roll.
+- **Hit Points & Armor Class** — current/max HP, total AC, naked AC, shield bonus, and ranged AC where it differs. With Armor Value enabled, the AC block also shows your AV. Your GM can set a **death HP** threshold (including negative HP) that marks characters dead when current HP falls to that value or below.
+- **Movement** — one or more **movement modes** (for example walk), each with rates such as turn, round, day, and run derived from your load and the mode's base rate. Ancestry can set the primary mode's base movement when your species is applied.
+- **Exploration** — exploration abilities from your class or ancestry, ready to roll. (Separately, the GM can put the scene in **exploration mode** via the turn tracker so token movement is recorded between dungeon turns.)
 - **Equipped weapons** — the weapons you have equipped, grouped by attack group, with damage and attacks used/max per round. Click one to attack.
 
 ### Items tab
@@ -74,4 +74,4 @@ XP is usually awarded through the GM's **Party Tracker** (see the [[GM Guide]]).
 
 - Use the **items search box** to find gear fast in a long inventory.
 - Items with a **uses** or **charges** counter are tracked right on the sheet — click the marks to spend or restore.
-- If your GM enabled **toasts**, you'll get a small on-screen notification whenever a light is lit or a condition is applied, on top of the chat message.
+- Lighting a torch or applying a condition posts a **chat message**; watch chat for those announcements.

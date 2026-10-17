@@ -102,11 +102,12 @@ What happens when a new combat round starts. *Default: `reset`.*
 | Turn Duration | `600` sec | Real seconds per dungeon turn (10 minutes). |
 | Prompt Add Class Abilities | On | Ask before auto-adding a class's abilities/items on level-up; off adds them silently. |
 | Use Armor Value | Off | Armor absorbs damage (AV) instead of just improving AC. |
+| Character Death HP | `0` | Characters are marked dead when current HP is ≤ this value. Use a negative number for negative-HP house rules (for example, `-10`). |
+| Monster Death HP | `0` | Monsters and vehicles are marked dead when current HP is ≤ this value. Same negative-HP convention as characters. |
 | Movement Rate (round) | `3` | Movement divisor for a round. |
 | Movement Rate (run) | `1` | Movement divisor when running. |
 | Extra Roll Options | Off | Additional roll options on attack/ability dialogs. |
 | Show Exploration Target | On | Show the target number on exploration abilities. |
-| Toasts | On | Small on-screen notifications alongside chat. |
 | Log Character Changes | Off | Whisper the GM a log of what players changed on their sheets. |
 
 ## Content Packs

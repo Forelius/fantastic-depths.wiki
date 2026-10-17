@@ -75,6 +75,13 @@ There are several modifier variables related to armor class. It's important to u
 #### Upgrade Ranged AC
 `system.mod.upgradeRangedAc` — Replaces the actor's ranged AC only if the value is *better* (provides more protection) than the current ranged AC; otherwise does nothing. Unlike `system.mod.ac`, it does not also apply to melee AC.
 
+#### AC vs Larger Than Man-Size
+`system.mod.acVsLarge` — A classic D&D-style **+N AC** bonus when the attacker is larger than man-size. The value is positive (for example, `2` for a +2 bonus); FaDe subtracts that amount from descending AC at **attack resolution** only. It does **not** change the AC shown on the character sheet, because the bonus depends on the attacker's size.
+
+"Larger than man-size" means the attacker's `system.details.size` has a `maxFeet` greater than Medium (`M`, 7′) in `CONFIG.FADE.ActorSizes` — typically Large (`L`), Huge (`G`), or Immense (`I`). The rule lives on the `ancestrySystem` registry system (`getAcVsLargeAdjustment`) and is applied by the to-hit system.
+
+Ancestry combat bonuses such as Halfling's +2 AC vs large are usually granted by **transferring active effects** on a special ability or on the ancestry definition itself — not by a dedicated ancestry schema field.
+
 ### Combat
 
 #### To-Hit and To-Hit Ranged
@@ -150,6 +157,12 @@ They are entered as plain number fields on the weapon sheet's **GM-only** tab:
 `system.mod.rangeMultiplier` — Multiplies the weapon's range values. Labeled **Range Multiplier**.
 
 `system.mod.vsGroup` — Adds per-target-group attack and damage modifiers, keyed by target group. Edited in a table on the weapon sheet.
+
+### Ancestry (species)
+
+Ancestry definition items (and the embedded `species` item on a character) also carry `system.mod.vsGroup`. When the character attacks, FaDe adds those **to-hit** and **damage** modifiers against targets that match the configured actor groups — the same table UI as weapons, via the ancestry sheet.
+
+This is an **offensive** ancestry bonus (attacker → target group). It is separate from `system.mod.acVsLarge`, which is a **defensive** actor mod applied when someone attacks the character.
 
 ### Armor
 

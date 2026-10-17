@@ -41,7 +41,7 @@ There are two ways to light a source, and both are the same under the hood:
 - From the item's **chat card**, via the **Ignite/Extinguish** button.
 - From the **Light Manager** dialog, which lists the selected token's available light sources and lets you **Ignite** or **Extinguish** one (open it through a macro).
 
-When you light something, the token's light data is set from the item's settings — the glow you see on the scene matches the light's radius, angle, and animation. The actor remembers which light is active, and chat (plus a toast, if enabled) announces that it's been lit.
+When you light something, the token's light data is set from the item's settings — the glow you see on the scene matches the light's radius, angle, and animation. The actor remembers which light is active, and a chat message announces that it's been lit.
 
 ## Burning Down
 

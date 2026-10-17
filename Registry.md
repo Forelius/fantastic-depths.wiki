@@ -30,7 +30,9 @@ A few systems are registered as the **class itself**, with no instance: `wrestli
 
 ## How the defaults are chosen
 
-`registerDefaultSystems()` runs during the init hook, after system settings have been registered. For each subsystem it reads the relevant setting and registers the matching implementation:
+Before defaults are registered, FaDe fires **`beforeFadeRegisterDefaultSystems`** with the registry as the argument. Modules that need to replace a system *before* FaDe installs its defaults should register in that hook. Each default registration is guarded with `hasSystem(id)` — if a module already registered that id, FaDe skips its own implementation.
+
+`registerDefaultSystems()` then runs during the init hook, after system settings have been registered. For each subsystem it reads the relevant setting and registers the matching implementation (only when that id is still free):
 
 | System id | Registered implementations | Selected by setting |
 |---|---|---|
@@ -77,7 +79,7 @@ Consumers type the result of `getSystem()` as the interface or base class rather
 
 Systems are pulled out of the registry wherever their rules are needed, not centralized behind one API:
 
-- **Data preparation.** `FDActorBase.prepareDerivedData()` calls `encumbranceSystem.prepareDerivedData(actor)`, `actorMovement.prepareMovementRates(actor)`, and `armorSystem.prepareDerivedData(actor)` so each system derives its slice of the actor's derived data.
+- **Data preparation.** `FDPhysicalActor.prepareDerivedData()` calls `encumbranceSystem.prepareDerivedData(actor)`, `actorMovement.prepareMovementRates(actor)`, and `armorSystem.prepareDerivedData(actor)` so each system derives its slice of the actor's derived data.
 - **Combat.** `fadeCombat` grabs `initiativeSystem` in its constructor and delegates initiative rolling and turn sorting to it.
 - **Attack pipeline.** `AttackDialog` pulls `weaponMastery` and `toHitSystem` to build the attack, `AttackRollChatBuilder` calls `toHitSystem.getToHitResults(...)`, and `DamageRollChatBuilder` uses `damageSystem`.
 - **Character rules.** `classSystem` is used by actors, sheets, item classes, and dialogs (leveling, XP, saves); `abilityScore`, `ancestrySystem`, and `abilityCheck` are pulled in by actors, fields, and data models as needed.
@@ -96,14 +98,14 @@ This is why the registry is populated during init rather than lazily: a system c
 
 `execute({ actor, type, event })` is the entry point for rolling one of an actor's saves. It:
 
-- Looks up the actor's saving throw item — a `specialAbility` item with category `save` whose `customSaveCode` matches `type` — and bails out if the caller lacks `OWNER` permission or no such item exists. The items themselves are created on the actor by `classSystem.setupSavingThrows()` (characters) or `MonsterActor.#prepareSavingThrows()` (monsters), which copy them from the compendium and fill in their `target` from the class's save table.
+- Looks up the actor's saving throw item — a `specialAbility` item with category `save` whose **`customCode`** matches `type` — and bails out if the caller lacks `OWNER` permission or no such item exists. (Older data used `customSaveCode`; FaDe migrates that field to `customCode`.) The items themselves are created on the actor by `classSystem.setupSavingThrows()` (characters) or `MonsterActor.#prepareSavingThrows()` (monsters), which copy them from the compendium and fill in their `target` from the class's save table.
 - Opens the save dialog (or skips it when the modifier key is held) and assembles the roll modifier from three sources:
   - the manual modifier entered in the dialog,
   - the ability-score modifier from `abilityScore.getSavingThrowMod(...)` — wisdom for magical effects, or the save item's configured `abilityMod`, flipped in sign when the save is a roll-under,
   - active-effect modifiers summed from `actor.system.mod.save[type]` and `actor.system.mod.save.all` — see the [[Active Effect Variables]] page.
 - Rolls `saveItem.system.rollFormula` plus `@mod` and posts the result as a chat message through `ChatFactory`, using the save item's `target`, `operator`, and `rollMode`.
 
-The static `handleSavingThrowRequest(event)` is the click handler bound to saving-throw buttons in chat (`.saving-roll`); it rolls for every controlled token. Sheet clicks route through `FDActorSheetV2`'s save handler, which calls `execute()` with the clicked save's `customSaveCode`.
+The static `handleSavingThrowRequest(event)` is the click handler bound to saving-throw buttons in chat (`.saving-roll`); it rolls for every controlled token. Sheet clicks route through `FDActorSheetV2`'s save handler, which calls `execute()` with the clicked save's `customCode`.
 
 Because the target, operator, and formula live on the actor's item rather than in the system, the class stays small — `classSystem` owns the save *data*, `savingThrowSystem` only rolls it.
 
@@ -115,6 +117,6 @@ Because registration is a plain dictionary write, swapping a mechanic is a singl
 game.fade.registry.registerSystem("toHitSystem", new MyToHitSystem(), MyToHitSystem);
 ```
 
-Last write wins. FaDe registers its defaults during init and fires `afterFadeInit` immediately after, so a module that swaps a system in `afterFadeInit` reliably overrides the default — the [fade-white-box-fmag](https://github.com/Forelius/fade-white-box-fmag) module does exactly this when it registers its own `moraleCheck` implementation. Any consumer that typed the system through its interface or base class keeps working as long as the replacement satisfies the same contract.
+Last write wins. Prefer registering replacements in **`beforeFadeRegisterDefaultSystems`**, so FaDe's `hasSystem` guards skip installing the default for that id. Registering in `afterFadeInit` still works as an override (last write wins) — the [fade-white-box-fmag](https://github.com/Forelius/fade-white-box-fmag) module has used that pattern for `moraleCheck`. Any consumer that typed the system through its interface or base class keeps working as long as the replacement satisfies the same contract.
 
-One caveat for module authors: systems that capture collaborators in their constructor (for example, the to-hit system captures `weaponMastery`) hold onto the instances that existed when they were built. Replacing a *dependency* later — say, registering a new `weaponMastery` after `toHitSystem` was already constructed — will not update the already-constructed system.
+One caveat for module authors: systems that capture collaborators in their constructor (for example, the to-hit system captures `weaponMastery`) hold onto the instances that existed when they were built. Replacing a *dependency* later — say, registering a new `weaponMastery` after `toHitSystem` was already constructed — will not update the already-constructed system. Prefer replacing dependencies in `beforeFadeRegisterDefaultSystems` so dependents are constructed against your implementations.

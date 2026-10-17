@@ -8,7 +8,7 @@ This page expands the [[Developer Guide]] section on actors and items. FaDe foll
 
 Foundry instantiates documents through the class registered as `CONFIG.Actor.documentClass` / `CONFIG.Item.documentClass`. FaDe registers **Proxies** there that dispatch construction to the right subclass based on the document's `type`.
 
-- **`ActorFactory`** — a Proxy over `FDCombatActor`. Its `construct` trap reads the actor type from the first constructor argument and uses `Reflect.construct` to build `CharacterActor`, `MonsterActor`, or `FDVehicleActor`.
+- **`ActorFactory`** — a Proxy over `FDActorBase`. Its `construct` trap reads the actor type from the first constructor argument and uses `Reflect.construct` to build `CharacterActor`, `MonsterActor`, `FDVehicleActor`, or plain `FDActorBase` for type `"prop"`.
 - **`ItemFactory`** — a Proxy over `FDItem`. Its `construct` trap reads `data.type` and `new`s the matching item class from a fixed map (15 types). An unknown type throws `Item constructor error`.
 
 The proxies keep Foundry's document system decoupled from FaDe's class hierarchy: the factory receives the standard `(data, context)` constructor arguments and passes them through to the chosen subclass.
@@ -18,28 +18,33 @@ The proxies keep Foundry's document system decoupled from FaDe's class hierarchy
 The actor class tree, each layer adding more specific behavior:
 
 ```
-FDActorBase (extends Actor)
-└── FDCombatActor
-    ├── CharacterActor
-    ├── MonsterActor
-    └── FDVehicleActor
+FDActorBase (extends Actor)          → type "prop"
+└── FDPhysicalActor                  → HP, encumbrance, movement, AC, death HP
+    └── FDCombatActor
+        ├── CharacterActor
+        ├── MonsterActor
+        └── FDVehicleActor
 ```
 
-- **`FDActorBase`** — everything shared by all FaDe actors:
-  - v11-compatibility `toggleStatusEffect`, a `currentActiveToken` getter, and `highestLevel` (delegated to the `classSystem` registry system).
+- **`FDActorBase`** — shared by all FaDe actors, including **props** (scenery / non-combat tokens with no hit points):
+  - `currentActiveToken` getter and `highestLevel` (delegated to the `classSystem` registry system).
   - `prepareBaseData()` runs `_prepareEffects()`, which disables active effects on equippable items that aren't currently equipped.
+  - `isInGroup()` for actor-group membership used by VS-group combat mods.
+  - `modifyTokenAttribute` rejects HP bar changes when the actor has no `system.hp` (props).
+  - GM-whispered change logging helpers for characters.
+- **`FDPhysicalActor`** — physical stats for characters, monsters, and vehicles:
   - `prepareDerivedData()` delegates to registry systems: `encumbranceSystem.prepareDerivedData`, `actorMovement.prepareMovementRates`, `armorSystem.prepareDerivedData`.
-  - HP handling: on update, toggles `isDead` and the dead status effect when HP crosses zero; `modifyTokenAttribute` intercepts HP deltas, asks for a damage type, and routes the change through `damageSystem.ApplyDamage`.
-  - `getRollData()` (system data plus class roll data), `getEvaluatedRollSync`, and GM-whispered change logging.
+  - Death HP: world settings `characterDeathHp` / `monsterDeathHp` define the HP threshold at or below which the actor is marked dead (supports negative-HP house rules). On HP update, toggles `isDead` and the dead status effect.
+  - `modifyTokenAttribute` intercepts HP deltas, asks for a damage type, and routes the change through `damageSystem.ApplyDamage`.
 - **`FDCombatActor`** — combat-capable actors (character, monster, vehicle):
   - Owns a `TagManager`.
   - `_preCreate()` assigns sensible prototype-token defaults (vision, artwork, disposition, actor link, scale) depending on whether the actor is a character or monster.
-  - Saving-throw rolling and the static chat click handlers (`handleSavingThrowRequest`, `handleActionRoll`).
   - `getAmmoItem()` ammo resolution and `getAvailableActions()` for combat maneuver declarations.
   - Helpers that sync class/ancestry-derived content onto the actor: `setupSpecialAbilities`, `setupItems`, `setupLanguages`, `setupMinAbilityScores` — each pulling definitions through `fadeFinder` (world first, compendium fallback).
+  - Saving throws are rolled through the **`savingThrowSystem`** registry system (sheet clicks and chat buttons), not as static methods on the actor class.
 - **`CharacterActor`** — derives a wrestling rating and defers `onUpdateActor` to the `classSystem` and `ancestrySystem` registry systems; logs player changes to the GM.
 - **`MonsterActor`** — derives a wrestling rating; `onUpdateActor` reacts to changes in `classAbilityAs` / `castAs` / `saveAs` by resolving the referenced class definitions and letting `classSystem` set up abilities, spell casting, and saving throws.
-- **`FDVehicleActor`** — extends `FDCombatActor`; adds vehicle-specific `_preCreate` defaults.
+- **`FDVehicleActor`** — extends `FDCombatActor`; adds vehicle-specific `_preCreate` defaults. Vehicle subtypes (mount, siege, vessel) live on the vehicle data model / sheet.
 
 ## Actor data models
 
@@ -47,13 +52,14 @@ Each actor type is backed by a data model registered in `CONFIG.Actor.dataModels
 
 ```
 FDActorBaseDM
-└── FDCombatActorDM
-    ├── CharacterDataModel
-    ├── MonsterDataModel
-    └── FDVehicleDM
+└── FDPhysicalActorDM
+    └── FDCombatActorDM
+        ├── CharacterDataModel
+        ├── MonsterDataModel
+        └── FDVehicleDM
 ```
 
-Schema fields are defined in `actor/fields/` — `FDActorBaseField`, `FDCombatActorField`, `CharacterField`, `FDTroopField`, `MonsterField` — and composed into the data models. The data models also prepare data: `FDCombatActorDM.prepareBaseData()` resets the modifier block (`mod.ac`, `mod.combat.*`, `mod.save.*`, and the rest of the fields documented on the [[Active Effect Variables]] page) and delegates ability-score prep to the `abilityScore` registry system.
+Schema fields are defined in `actor/fields/` — `FDActorBaseField`, `FDPhysicalActorField`, `FDCombatActorField`, `CharacterField`, `FDTroopField`, `MonsterField` — and composed into the data models. The data models also prepare data: `FDCombatActorDM.prepareBaseData()` resets the modifier block (`mod.ac`, `mod.acVsLarge`, `mod.combat.*`, `mod.save.*`, and the rest of the fields documented on the [[Active Effect Variables]] page) and delegates ability-score prep to the `abilityScore` registry system.
 
 The division of labor is: **data models own schema and data preparation; document classes own behavior** (rolling, dialogs, chat messages, updates).
 
